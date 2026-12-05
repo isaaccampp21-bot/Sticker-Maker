@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0e"><title>STICKER MAKER</title>
+<style>
+:root{--bg:#0b0d0e;--s1:#14181a;--s2:#1f2629;--g:#25d366;--g2:#128c7e;--t:#e9edef;--m:#8696a0;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.4 system-ui,-apple-system,Roboto,sans-serif;padding-bottom:84px}
+header{position:sticky;top:0;z-index:5;background:rgba(11,13,14,.92);backdrop-filter:blur(8px);padding:14px 16px;font-weight:800;letter-spacing:2px;font-size:18px;border-bottom:1px solid var(--s2)}
+header b{color:var(--g)}
+.view{display:none;padding:16px;max-width:760px;margin:auto;animation:in .3s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--s1);border-top:1px solid var(--s2);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;background:none;border:0;color:var(--m);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;transition:.2s}
+nav button.on{color:var(--g)}nav svg{width:22px;height:22px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:11px 18px;background:var(--s2);color:var(--t);font-weight:600;font-size:14px;cursor:pointer;transition:.2s}
+.btn:active{transform:scale(.96)}.btn.pri{background:var(--g);color:#06210f}.btn.dng{color:#ff6b6b}.btn svg{width:18px;height:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.card{background:var(--s1);border:1px solid var(--s2);border-radius:var(--r);padding:14px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--g)}
+label.l{display:block;font-size:12px;color:var(--m);margin-top:8px}
+input[type=range]{width:100%;accent-color:var(--g)}
+input[type=text],select{width:100%;background:var(--s2);color:var(--t);border:1px solid #2c363a;border-radius:12px;padding:10px;font-size:15px}
+input[type=color]{width:44px;height:36px;border:0;background:none;padding:0}
+.tabs{display:flex;background:var(--s1);border-radius:999px;padding:4px}
+.tabs button{flex:1;border:0;background:none;color:var(--m);padding:10px;border-radius:999px;font-weight:600}
+.tabs button.on{background:var(--g);color:#06210f}
+.cw{background:repeating-conic-gradient(#222 0 25%,#2c2c2c 0 50%) 0 0/20px 20px;border-radius:var(--r);overflow:hidden;max-width:420px;margin:12px auto;touch-action:none}
+canvas{display:block;width:100%;height:auto}video,.cw img{width:100%;border-radius:var(--r);background:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.it{position:relative;aspect-ratio:1;background:var(--s1);border:1px solid var(--s2);border-radius:14px;overflow:hidden;cursor:pointer}
+.it img,.it video{width:100%;height:100%;object-fit:contain;border-radius:0}
+.it span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.7);font-size:10px;padding:2px 7px;border-radius:99px;color:var(--g)}
+.it .x{left:auto;right:6px;top:6px;bottom:auto;color:#ff6b6b;font-size:13px}
+.mu{color:var(--m);font-size:13px}.hero{background:linear-gradient(135deg,#0f3d26,#14181a);border-radius:22px;padding:24px 20px}
+.hero h1{margin:0 0 6px;font-size:26px}.hero h1 b{color:var(--g)}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.md[hidden]{display:none}.mb{background:var(--s1);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px;animation:in .25s}
+#prog{position:fixed;left:12px;right:12px;top:60px;background:var(--s1);border:1px solid var(--g2);border-radius:var(--r);padding:12px;z-index:30;display:none}
+#bar{height:8px;background:var(--s2);border-radius:9px;overflow:hidden;margin-top:8px}#bar i{display:block;height:100%;width:0;background:var(--g);transition:width .2s}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--g);color:#06210f;padding:10px 18px;border-radius:99px;font-weight:600;z-index:40;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
+#toast.on{opacity:1}#toast.err{background:#ff5252;color:#fff}
+</style></head><body>
+<header>STICKER <b>MAKER</b></header>
+<div id="prog"><div id="pm" class="mu"></div><div id="bar"><i></i></div></div>
+<div id="toast"></div>
+<div class="md" id="md" hidden><div class="mb" id="mb"></div></div>
+
+<section class="view on" id="v-home">
+ <div class="hero"><h1>Crie figurinhas <b>incríveis</b></h1><p class="mu">Imagens, animações e áudio — tudo processado no seu aparelho.</p>
+ <div class="row"><button class="btn pri" onclick="go('create')">Criar figurinha</button><button class="btn" onclick="go('lib')">Minhas figurinhas</button></div></div>
+ <div class="card"><h3>Resumo</h3><div id="stats" class="mu">…</div></div>
+ <div class="card"><h3>Limites do WhatsApp</h3><p class="mu">Estática: WebP 512×512, até 100 KB. Animada: WebP 512×512, até 500 KB e 10 s. Figurinhas WebP não têm áudio — por isso o app exporta o MP4 com áudio separadamente. O WhatsApp não importa pacotes direto de páginas web: o ZIP gerado serve para apps compatíveis (ex.: Sticker Maker, Personal Stickers).</p></div>
+</section>
+
+<section class="view" id="v-create">
+ <div class="tabs"><button class="on" data-t="img">Imagem</button><button data-t="anim">Animada + áudio</button></div>
+ <div id="t-img">
+  <div class="row"><label class="btn pri" for="fi">Importar imagem</label><input id="fi" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+  <button class="btn" onclick="rmbg()">Remover fundo</button></div>
+  <div class="cw"><canvas id="cv" width="512" height="512"></canvas></div>
+  <div class="card"><h3>Recortar / ajustar</h3>
+   <label class="l">Mover com o dedo</label><select id="mv"><option value="i">Imagem (enquadrar)</option><option value="t">Texto</option></select>
+   <label class="l">Zoom / redimensionar</label><input type="range" id="z" min=".05" max="4" step=".01" value="1">
+   <label class="l">Girar</label><input type="range" id="r" min="-180" max="180" value="0">
+   <div class="row"><button class="btn" onclick="rot90()">Girar 90°</button></div></div>
+  <div class="card"><h3>Texto</h3><input type="text" id="tx" placeholder="Digite o texto…">
+   <label class="l">Fonte</label><select id="ft"><option>Impact</option><option>Arial Black</option><option>Georgia</option><option>Courier New</option><option>Comic Sans MS</option><option>sans-serif</option></select>
+   <label class="l">Tamanho</label><input type="range" id="fs" min="20" max="140" value="64">
+   <div class="row"><span class="mu">Cor</span><input type="color" id="tc" value="#ffffff"><span class="mu">Borda</span><input type="color" id="tk" value="#000000"></div></div>
+  <div class="card"><h3>Contorno da figurinha</h3><input type="range" id="ow" min="0" max="30" value="0">
+   <div class="row"><span class="mu">Cor</span><input type="color" id="oc" value="#ffffff"></div></div>
+  <div class="row"><button class="btn" onclick="prevImg()">Visualizar</button><button class="btn pri" onclick="saveImg()">Salvar na biblioteca</button></div>
+ </div>
+ <div id="t-anim" hidden>
+  <div class="row"><label class="btn pri" for="fv">Importar vídeo/GIF</label><input id="fv" type="file" accept="video/*,image/gif,.gif" hidden></div>
+  <video id="vp" playsinline muted loop controls></video>
+  <div class="card"><h3>Duração e velocidade</h3>
+   <label class="l">Início: <span id="ssl">0</span>s</label><input type="range" id="ss" min="0" max="10" step=".1" value="0">
+   <label class="l">Fim: <span id="sel">0</span>s</label><input type="range" id="se" min="0" max="10" step=".1" value="0">
+   <label class="l">Velocidade: <span id="spl">1</span>×</label><input type="range" id="sp" min=".5" max="3" step=".1" value="1"></div>
+  <div class="card"><h3>Áudio (máx. 15 s)</h3>
+   <label class="l">Fonte do áudio do MP4</label><select id="src"><option value="v">Áudio do próprio vídeo</option><option value="f">Áudio importado</option><option value="m">Misturar os dois</option></select>
+   <div class="row"><label class="btn" for="fa">Importar áudio</label><input id="fa" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac" hidden><span id="an" class="mu">nenhum</span></div>
+   <audio id="au"></audio>
+   <label class="l">Início do corte: <span id="asl">0</span>s</label><input type="range" id="as" min="0" max="0" step=".1" value="0">
+   <label class="l">Duração: <span id="all">0</span>s</label><input type="range" id="al" min=".5" max="15" step=".1" value="15">
+   <label class="l">Volume: <span id="avl">100</span>%</label><input type="range" id="av" min="0" max="200" value="100">
+   <label class="l">Atraso do áudio vs. vídeo: <span id="adl">0</span> ms</label><input type="range" id="ad" min="0" max="3000" step="50" value="0"></div>
+  <div class="row"><button class="btn" onclick="pv()">▶ Pré-visualizar com áudio</button></div>
+  <div class="row"><button class="btn pri" onclick="mkWebp()">Gerar WebP animado</button><button class="btn pri" onclick="mkMp4()">Gerar MP4 com áudio</button></div>
+ </div>
+</section>
+
+<section class="view" id="v-lib"><h2>Minhas figurinhas</h2><div class="grid" id="lib"></div></section>
+<section class="view" id="v-packs"><div id="pl"></div><div id="pd" hidden></div></section>
+<section class="view" id="v-set"><h2>Configurações</h2>
+ <div class="card"><h3>Pacotes</h3><label class="l">Nome do autor (publisher)</label><input type="text" id="pub" placeholder="Seu nome"></div>
+ <div class="card"><h3>Armazenamento</h3><p class="mu" id="sto"></p><div class="row"><button class="btn" onclick="persist()">Proteger dados</button><button class="btn dng" onclick="wipe()">Apagar tudo</button></div></div>
+ <div class="card"><h3>Sobre</h3><p class="mu">Remoção de fundo e conversão de vídeo carregam bibliotecas via internet na primeira vez (modelo de IA ~40 MB e FFmpeg ~30 MB). Depois o processamento é local.</p></div>
+</section>
+
+<nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id);
+const IC={home:'M3 11l9-8 9 8v10H3z',plus:'M12 5v14M5 12h14',lib:'M3 3h18v18H3zM3 15l5-5 5 5 3-3 5 5',pk:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',set:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12h2M3 12h2M12 3v2M12 19v2'};
+const ic=n=>`<svg viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
+[['home','Início'],['create','Criar',' plus'],['lib','Minhas figurinhas','lib'],['packs','Meus pacotes','pk'],['set','Config.','set']].forEach(([k,l,i])=>{const b=document.createElement('button');b.dataset.v=k;b.innerHTML=ic((i||k).trim())+l;b.onclick=()=>go(k);$('nav').appendChild(b)});
+function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));scrollTo(0,0);({home:stats,lib:rLib,packs:rPacks,set:rSet})[v]?.()}
+let tt;function toast(m,e){const t=$('toast');t.textContent=m;t.className='on'+(e?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',3200)}
+function prog(p,m){$('prog').style.display='block';$('pm').textContent=m+' '+Math.round(p)+'%';$('bar').firstChild.style.width=p+'%'}
+const progHide=()=>$('prog').style.display='none';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function modal(h){$('mb').innerHTML=h;$('md').hidden=false}const close=()=>$('md').hidden=true;$('md').onclick=e=>{if(e.target.id=='md')close()};
+function ask(t,d=''){return new Promise(r=>{modal(`<h3>${t}</h3><input type="text" id="ai" value="${esc(d)}"><div class="row"><button class="btn pri" id="ok">OK</button><button class="btn" id="no">Cancelar</button></div>`);$('ok').onclick=()=>{const v=$('ai').value.trim();close();r(v||null)};$('no').onclick=()=>{close();r(null)}})}
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
+function dl(b,n){if(window.Android){b64(b).then(x=>Android.saveFile(n,x,b.type||'application/octet-stream'));return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+async function shareF(b,n,m){if(window.Android){b64(b).then(x=>Android.shareFile(n,x,m||b.type||'application/octet-stream'));return}try{const f=new File([b],n,{type:m||b.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return}}catch(e){if(e.name=='AbortError')return}dl(b,n);toast('Compartilhar indisponível aqui: arquivo baixado')}
+addEventListener('unhandledrejection',e=>{progHide();toast(e.reason?.message||'Erro inesperado',1)});
+
+/* ---------- IndexedDB ---------- */
+const DB=new Promise((res,rej)=>{const r=indexedDB.open('stickermaker',1);r.onupgradeneeded=()=>{r.result.createObjectStore('items',{keyPath:'id'});r.result.createObjectStore('packs',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(s,m,f)=>{const d=await DB;return new Promise((res,rej)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const dbAll=s=>tx(s,'readonly',o=>o.getAll()),dbPut=(s,v)=>tx(s,'readwrite',o=>o.put(v)),dbDel=(s,k)=>tx(s,'readwrite',o=>o.delete(k)),dbClr=s=>tx(s,'readwrite',o=>o.clear());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function saveItem(blob,type,anim,name){const i={id:uid(),type,anim,name,blob,created:Date.now()};await dbPut('items',i);toast('Salvo na biblioteca ✓');return i}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));$('t-img').hidden=b.dataset.t!='img';$('t-anim').hidden=b.dataset.t!='anim'});
+
+/* ---------- Editor de imagem ---------- */
+const S={img:null,zoom:1,px:0,py:0,rot:0,tx:256,ty:420};
+const cv=$('cv');
+function draw(c=cv.getContext('2d'),size=512){c.clearRect(0,0,size,size);if(!S.img)return;const k=size/512;
+ const L=document.createElement('canvas');L.width=L.height=size;const l=L.getContext('2d');
+ l.save();l.translate(size/2+S.px*k,size/2+S.py*k);l.rotate(S.rot*Math.PI/180);const w=S.img.width*S.zoom*k,h=S.img.height*S.zoom*k;l.drawImage(S.img,-w/2,-h/2,w,h);l.restore();
+ const ow=+$('ow').value;
+ if(ow>0){const T=document.createElement('canvas');T.width=T.height=size;const t=T.getContext('2d');t.drawImage(L,0,0);t.globalCompositeOperation='source-in';t.fillStyle=$('oc').value;t.fillRect(0,0,size,size);
+  for(let a=0;a<36;a++){const q=a/36*6.2832;for(const rr of [ow*k,ow*k*.5])c.drawImage(T,Math.cos(q)*rr,Math.sin(q)*rr)}}
+ c.drawImage(L,0,0);
+ const txt=$('tx').value;if(txt){const fs=+$('fs').value*k;c.font=`${fs}px "${$('ft').value}"`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=fs/6;c.strokeStyle=$('tk').value;c.fillStyle=$('tc').value;
+  txt.split('\n').forEach((s,i,a)=>{const y=S.ty*k+(i-(a.length-1)/2)*fs*1.1;c.strokeText(s,S.tx*k,y);c.fillText(s,S.tx*k,y)})}}
+['z','r','tx','ft','fs','tc','tk','ow','oc'].forEach(i=>$(i).addEventListener('input',()=>{S.zoom=+$('z').value;S.rot=+$('r').value;draw()}));
+async function loadImg(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type))return toast('Formato não suportado. Use JPG, PNG ou WEBP.',1);
+ S.img=await createImageBitmap(f);S.zoom=Math.min(512/S.img.width,512/S.img.height);S.px=S.py=0;S.rot=0;$('z').value=S.zoom;$('r').value=0;draw()}
+$('fi').onchange=e=>{const f=e.target.files[0];if(f)loadImg(f).catch(x=>toast('Não foi possível abrir a imagem',1));e.target.value=''};
+function rot90(){S.rot=((S.rot+90+180)%360)-180;$('r').value=S.rot;draw()}
+let dr=null;cv.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!dr)return;const k=512/cv.getBoundingClientRect().width,dx=(e.clientX-dr.x)*k,dy=(e.clientY-dr.y)*k;dr={x:e.clientX,y:e.clientY};if($('mv').value=='i'){S.px+=dx;S.py+=dy}else{S.tx+=dx;S.ty+=dy}draw()};
+cv.onpointerup=()=>dr=null;
+async function rmbg(){if(!S.img)return toast('Importe uma imagem primeiro',1);
+ try{prog(3,'Carregando modelo de IA…');const m=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
+  const c=document.createElement('canvas');c.width=S.img.width;c.height=S.img.height;c.getContext('2d').drawImage(S.img,0,0);
+  const b=await new Promise(r=>c.toBlob(r,'image/png'));
+  const out=await m.removeBackground(b,{progress:(k,a,t)=>prog(t?a/t*95:50,'Removendo fundo…')});
+  S.img=await createImageBitmap(out);draw();progHide();toast('Fundo removido ✓')}
+ catch(e){progHide();toast('Falha ao remover fundo: '+(e.message||'verifique a internet'),1)}}
+async function expImg(){if(!S.img)throw new Error('Importe uma imagem primeiro');const c=document.createElement('canvas');c.width=c.height=512;draw(c.getContext('2d'),512);
+ let q=.95,b;do{b=await new Promise(r=>c.toBlob(r,'image/webp',q));q-=.1}while(b.size>102400&&q>.05);
+ if(b.size>102400)throw new Error('Imagem muito complexa para 100 KB');return b}
+async function prevImg(){try{const b=await expImg();showRes(b,'webp',false,'figurinha')}catch(e){toast(e.message,1)}}
+async function saveImg(){try{const b=await expImg();await saveItem(b,'webp',false,'Figurinha '+new Date().toLocaleString())}catch(e){toast(e.message,1)}}
+let R;function showRes(b,type,anim,name){R={b,type,anim,name};const u=URL.createObjectURL(b);
+ modal(`<h3>Resultado</h3><div class="cw">${type=='mp4'?`<video src="${u}" controls autoplay loop playsinline></video>`:`<img src="${u}">`}</div><p class="mu">${(b.size/1024).toFixed(1)} KB ${type=='webp'?'· 512×512':''}</p>
+ <div class="row"><button class="btn pri" onclick="resSave()">Salvar</button><button class="btn" onclick="dl(R.b,R.name+'.'+R.type)">Baixar</button><button class="btn" onclick="shareF(R.b,R.name+'.'+R.type)">Compartilhar</button><button class="btn" onclick="close()">Fechar</button></div>`)}
+async function resSave(){await saveItem(R.b,R.type,R.anim,R.name+' '+new Date().toLocaleString());close()}
+
+/* ---------- FFmpeg ---------- */
+let FF,CUR='';const LOG=[];
+async function dlBlob(path,type,label,p0,p1){
+ let cache;try{cache=await caches.open('sm-ff1')}catch(e){}
+ for(const base of ['https://cdn.jsdelivr.net/npm/','https://unpkg.com/']){const u=base+path;try{
+  const hit=cache&&await cache.match(u);if(hit)return URL.createObjectURL(new Blob([await hit.blob()],{type}));
+  const ctl=new AbortController();let to=setTimeout(()=>ctl.abort(),25000);
+  const res=await fetch(u,{signal:ctl.signal});if(!res.ok)throw new Error('http '+res.status);
+  const tot=+res.headers.get('content-length')||0,rd=res.body.getReader(),ch=[];let got=0;
+  for(;;){clearTimeout(to);to=setTimeout(()=>ctl.abort(),25000);const r=await rd.read();if(r.done)break;ch.push(r.value);got+=r.value.length;
+   prog(p0+(p1-p0)*(tot?Math.min(1,got/tot):.5),`${label} (${(got/1048576).toFixed(1)} MB)`)}
+  clearTimeout(to);const b=new Blob(ch,{type});if(cache)try{await cache.put(u,new Response(b,{headers:{'content-type':type}}))}catch(e){}
+  return URL.createObjectURL(b)}catch(e){}}
+ throw new Error('Não consegui baixar '+label+'. Verifique a internet e tente de novo.')}
+const WSRC=`let M;
+onmessage=async e=>{const d=e.data;try{
+if(d.t=='load'){importScripts(d.core);M=await createFFmpegCore({mainScriptUrlOrBlob:d.core+'#'+btoa(JSON.stringify({wasmURL:d.wasm,workerURL:''})),locateFile:(p,r)=>p.endsWith('.wasm')?d.wasm:r+p});
+M.setLogger(l=>postMessage({t:'log',m:l.message}));M.setProgress(p=>postMessage({t:'prog',p:p.progress}));postMessage({t:'ok',id:d.id})}
+else if(d.t=='write'){M.FS.writeFile(d.n,d.b);postMessage({t:'ok',id:d.id})}
+else if(d.t=='exec'){M.setTimeout(-1);M.exec(...d.a);const r=M.ret;M.reset();postMessage({t:'ok',id:d.id,r})}
+else if(d.t=='read'){const b=M.FS.readFile(d.n).slice();postMessage({t:'ok',id:d.id,b},[b.buffer])}
+}catch(x){postMessage({t:'err',id:d.id,m:String(x&&x.message||x)})}}`;
+let LW;
+function wkLoad(core,wasm){return new Promise((res,rej)=>{
+ const w=LW=new Worker(URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'})));const pend={};let n=0;
+ const call=(m,tr)=>new Promise((ok,no)=>{const id=++n;pend[id]={ok,no};w.postMessage({...m,id},tr||[])});
+ w.onmessage=e=>{const d=e.data;if(d.t=='log'){LOG.push(d.m);if(LOG.length>300)LOG.shift();return}if(d.t=='prog')return prog(Math.max(0,Math.min(99,d.p*100)),CUR);
+  const q=pend[d.id];if(!q)return;delete pend[d.id];d.t=='err'?q.no(new Error(d.m)):q.ok(d)};
+ w.onerror=()=>{const er=new Error('Worker bloqueado');rej(er);Object.values(pend).forEach(q=>q.no(er))};
+ call({t:'load',core,wasm}).then(()=>res({writeFile:(nm,b)=>call({t:'write',n:nm,b},[b.buffer]),exec:a=>call({t:'exec',a}).then(d=>d.r),readFile:nm=>call({t:'read',n:nm}).then(d=>d.b)})).catch(rej)})}
+async function mainLoad(core,wasm){
+ if(!window.createFFmpegCore)await new Promise((r,j)=>{const e=document.createElement('script');e.src=core;e.onload=r;e.onerror=()=>j(new Error('script bloqueado'));document.head.appendChild(e)});
+ const M=await createFFmpegCore({mainScriptUrlOrBlob:core+'#'+btoa(JSON.stringify({wasmURL:wasm,workerURL:''})),locateFile:(p,r)=>p.endsWith('.wasm')?wasm:r+p});
+ M.setLogger(l=>{LOG.push(l.message);if(LOG.length>300)LOG.shift()});M.setProgress(p=>prog(Math.max(0,Math.min(99,p.progress*100)),CUR));
+ return{writeFile:async(n,b)=>M.FS.writeFile(n,b),exec:async a=>{await new Promise(r=>setTimeout(r,60));M.setTimeout(-1);M.exec(...a);const r=M.ret;M.reset();return r},readFile:async n=>M.FS.readFile(n).slice()}}
+async function ff(){if(FF)return FF;const C='@ffmpeg/core@0.12.6/dist/umd/';
+ const cj=await dlBlob(C+'ffmpeg-core.js','text/javascript','Baixando FFmpeg (1/2)',1,6);
+ const cw=await dlBlob(C+'ffmpeg-core.wasm','application/wasm','Baixando motor de vídeo (2/2, 31 MB)',6,90);
+ const to=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('tempo esgotado')),ms))]);
+ prog(92,'Iniciando motor de vídeo');
+ try{FF=await to(wkLoad(cj,cw),45000)}catch(e1){try{LW&&LW.terminate()}catch(_){}
+  prog(94,'Modo compatível (a tela pode congelar durante a conversão)');await new Promise(r=>setTimeout(r,80));
+  try{FF=await to(mainLoad(cj,cw),90000)}catch(e2){throw new Error('Não foi possível iniciar o motor de vídeo ('+e1.message+' / '+e2.message+'). Abra o arquivo direto no Chrome.')}}
+ return FF}
+const bytes=async f=>new Uint8Array(await f.arrayBuffer());
+const A={file:null,aud:null,adur:0};
+const vp=$('vp'),au=$('au');
+const val=i=>+$(i).value;
+function lbl(){[['ss','ssl'],['se','sel'],['sp','spl'],['as','asl'],['al','all'],['av','avl'],['ad','adl']].forEach(([a,b])=>$(b).textContent=val(a));vp.playbackRate=val('sp')}
+['ss','se','sp','as','al','av','ad'].forEach(i=>$(i).addEventListener('input',()=>{if(i=='ss'&&val('ss')>=val('se'))$('se').value=Math.min(+$('se').max,val('ss')+.5);if(i=='se'&&val('se')<=val('ss'))$('ss').value=Math.max(0,val('se')-.5);lbl();if(i=='ss')vp.currentTime=val('ss')}));
+vp.ontimeupdate=()=>{if(A.file&&vp.currentTime>=val('se')){vp.currentTime=val('ss');if(A.pv){au.pause();A.pv=0;vp.pause()}}};
+$('fv').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
+ try{if(f.type=='image/gif'||/\.gif$/i.test(f.name)){CUR='Lendo GIF…';const F=await ff();await F.writeFile('g.gif',await bytes(f));
+   await F.exec(['-y','-i','g.gif','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p','-movflags','+faststart','g.mp4']);f=new File([await F.readFile('g.mp4')],'g.mp4',{type:'video/mp4'});progHide()}
+  A.file=f;vp.src=URL.createObjectURL(f);await new Promise((r,j)=>{vp.onloadedmetadata=r;vp.onerror=()=>j(new Error('Vídeo não suportado por este navegador'))});
+  let d=vp.duration;if(!isFinite(d))d=10;const mx=Math.min(d,30);['ss','se'].forEach(i=>$(i).max=mx);$('ss').value=0;$('se').value=Math.min(d,10);lbl();vp.play().catch(()=>{})}
+ catch(x){progHide();A.file=null;toast(x.message,1)}};
+$('fa').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;A.aud=f;au.src=URL.createObjectURL(f);$('an').textContent=f.name;
+ au.onloadedmetadata=()=>{A.adur=au.duration;$('as').max=Math.max(0,A.adur-.5);$('as').value=0;$('al').max=Math.min(15,A.adur);$('al').value=Math.min(15,A.adur);lbl();if(A.adur>15)toast('Áudio maior que 15 s: ajuste o corte')};
+ au.onerror=()=>{A.aud=null;$('an').textContent='nenhum';toast('Formato de áudio não suportado',1)}};
+let T1;function pv(){if(!A.file)return toast('Importe um vídeo primeiro',1);A.pv=1;const sc=$('src').value;vp.muted=sc=='f';vp.volume=Math.min(1,val('av')/100);vp.currentTime=val('ss');vp.play();
+ if(A.aud&&sc!='v'){au.pause();au.currentTime=val('as');au.volume=Math.min(1,val('av')/100);clearTimeout(T1);T1=setTimeout(()=>{au.play();setTimeout(()=>au.pause(),val('al')*1000)},val('ad')/val('sp'))}}
+function chk(){if(!A.file)throw new Error('Importe um vídeo ou GIF primeiro');const d=val('se')-val('ss');if(d<=0)throw new Error('Intervalo inválido');return d}
+async function mkWebp(){try{const d=chk();if(d/val('sp')>10)throw new Error('A figurinha animada deve ter no máximo 10 s (considerando a velocidade). Reduza o intervalo.');
+ const F=await ff();await F.writeFile('in.mp4',await bytes(A.file));let b;
+ for(const [fps,q] of [[15,60],[12,45],[10,30],[8,20]]){CUR=`Convertendo WebP (${fps} fps)…`;
+  await F.exec(['-y','-ss',''+val('ss'),'-t',''+d,'-i','in.mp4','-vf',`setpts=PTS/${val('sp')},fps=${fps},scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000`,'-loop','0','-an','-c:v','libwebp','-lossless','0','-q:v',''+q,'-compression_level','4','out.webp']);
+  b=new Blob([await F.readFile('out.webp')],{type:'image/webp'});if(b.size<=512000)break}
+ progHide();if(b.size>512000)throw new Error('Não coube em 500 KB. Reduza a duração.');showRes(b,'webp',true,'animada')}catch(e){progHide();toast(e.message,1)}}
+async function mkMp4(){try{const d=chk(),sc=$('src').value;if(sc=='f'&&!A.aud)throw new Error('Importe um áudio ou escolha "Áudio do próprio vídeo"');
+ const F=await ff(),sp=val('sp'),od=d/sp,ad=val('ad'),vol=val('av')/100;await F.writeFile('in.mp4',await bytes(A.file));
+ let hasV=false;if(sc!='f'){LOG.length=0;CUR='Verificando áudio do vídeo…';await F.exec(['-i','in.mp4']);hasV=LOG.some(m=>/Stream.*Audio/.test(m))}
+ const useV=sc!='f'&&hasV,useF=sc!='v'&&!!A.aud;
+ if(sc=='v'&&!hasV)throw new Error('Este vídeo não tem áudio (GIFs nunca têm). Importe um áudio e escolha "Áudio importado".');
+ if(!useV&&!useF)throw new Error('Nenhuma fonte de áudio disponível');
+ const tempo=sp==1?'':sp<=2?`atempo=${sp},`:`atempo=2,atempo=${sp/2},`;
+ let fc=`[0:v]setpts=PTS/${sp},scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=black,format=yuv420p[v];`,pt=[];
+ if(useV){fc+=`[0:a]${tempo}volume=${vol},atrim=duration=15[va];`;pt.push('[va]')}
+ if(useF){fc+=`[1:a]volume=${vol},adelay=${ad}|${ad}[fa];`;pt.push('[fa]')}
+ fc+=pt.length>1?`${pt.join('')}amix=inputs=2:duration=longest:normalize=0[a]`:`${pt[0]}anull[a]`;
+ const args=['-y','-ss',''+val('ss'),'-t',''+d,'-i','in.mp4'];
+ if(useF){await F.writeFile('a.bin',await bytes(A.aud));args.push('-ss',''+val('as'),'-t',''+Math.min(15,val('al')),'-i','a.bin')}
+ CUR='Gerando MP4…';
+ await F.exec([...args,'-filter_complex',fc,'-map','[v]','-map','[a]','-c:v','libx264','-preset','veryfast','-crf','28','-c:a','aac','-b:a','128k','-t',''+od,'-movflags','+faststart','out.mp4']);
+ const b=new Blob([await F.readFile('out.mp4')],{type:'video/mp4'});progHide();showRes(b,'mp4',false,'video-audio')}catch(e){progHide();toast(e.message,1)}}
+
+/* ---------- Biblioteca ---------- */
+const thumb=i=>{const u=URL.createObjectURL(i.blob);return i.type=='mp4'?`<video src="${u}" muted playsinline></video>`:`<img src="${u}">`};
+async function rLib(){const it=(await dbAll('items')).sort((a,b)=>b.created-a.created);
+ $('lib').innerHTML=it.length?it.map(i=>`<div class="it" onclick="viewIt('${i.id}')">${thumb(i)}<span>${i.type=='mp4'?'MP4':i.anim?'ANIM':'WEBP'}</span></div>`).join(''):'<p class="mu">Nenhuma figurinha ainda. Crie a primeira!</p>'}
+async function viewIt(id){const i=(await dbAll('items')).find(x=>x.id==id);if(!i)return;const ps=(await dbAll('packs')).filter(p=>i.type=='webp');
+ modal(`<h3>${esc(i.name)}</h3><div class="cw">${i.type=='mp4'?`<video src="${URL.createObjectURL(i.blob)}" controls autoplay loop playsinline></video>`:`<img src="${URL.createObjectURL(i.blob)}">`}</div><p class="mu">${(i.blob.size/1024).toFixed(1)} KB</p>
+ ${ps.length?`<select id="pk">${ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><div class="row"><button class="btn" onclick="addTo($('pk').value,'${i.id}')">Adicionar ao pacote</button></div>`:''}
+ <div class="row"><button class="btn pri" onclick="dlItem('${i.id}')">Baixar</button><button class="btn" onclick="dlItem('${i.id}',1)">Compartilhar</button><button class="btn dng" onclick="delItem('${i.id}')">Excluir</button><button class="btn" onclick="close()">Fechar</button></div>`)}
+async function dlItem(id,sh){const i=(await dbAll('items')).find(x=>x.id==id),n=i.name.replace(/[^\w-]+/g,'_')+'.'+i.type;sh?shareF(i.blob,n):dl(i.blob,n)}
+async function delItem(id){await dbDel('items',id);for(const p of await dbAll('packs')){if(p.items.includes(id)){p.items=p.items.filter(x=>x!=id);if(p.cover==id)p.cover=p.items[0]||null;await dbPut('packs',p)}}close();rLib();toast('Excluída')}
+
+/* ---------- Pacotes ---------- */
+let cur=null;
+async function rPacks(){cur=null;$('pd').hidden=true;$('pl').hidden=false;const ps=await dbAll('packs'),it=await dbAll('items');
+ $('pl').innerHTML=`<div class="row"><h2 style="margin:0;flex:1">Meus pacotes</h2><button class="btn pri" onclick="newPack()">+ Novo</button></div><div class="grid">${ps.map(p=>{const c=it.find(i=>i.id==p.cover);return `<div class="it" onclick="openPack('${p.id}')">${c?thumb(c):''}<span>${esc(p.name)} · ${p.items.length}</span></div>`}).join('')||'<p class="mu">Nenhum pacote ainda.</p>'}</div>`}
+async function newPack(){const n=await ask('Nome do pacote');if(!n)return;const p={id:uid(),name:n,cover:null,items:[],anim:null};await dbPut('packs',p);openPack(p.id)}
+async function openPack(id){cur=id;const p=(await dbAll('packs')).find(x=>x.id==id),it=await dbAll('items');$('pl').hidden=true;$('pd').hidden=false;
+ $('pd').innerHTML=`<div class="row"><button class="btn" onclick="rPacks()">← Voltar</button><button class="btn dng" onclick="delPack('${id}')">Excluir pacote</button></div>
+ <input type="text" value="${esc(p.name)}" onchange="renPack('${id}',this.value)">
+ <p class="mu">${p.items.length}/30 · ${p.anim==null?'vazio':p.anim?'animado':'estático'} · mínimo 3 para exportar. Toque na figurinha para definir a capa.</p>
+ <div class="grid">${p.items.map(x=>it.find(i=>i.id==x)).filter(Boolean).map(i=>`<div class="it" onclick="setCover('${id}','${i.id}')" style="${p.cover==i.id?'border-color:var(--g)':''}">${thumb(i)}<span class="x" onclick="event.stopPropagation();rmFrom('${id}','${i.id}')">✕ remover</span>${p.cover==i.id?'<span>capa</span>':''}</div>`).join('')}</div>
+ <div class="row"><button class="btn" onclick="pick('${id}')">+ Adicionar da biblioteca</button>${window.Android?`<button class="btn pri" onclick="expPack('${id}','wp')">Adicionar ao WhatsApp</button>`:''}<button class="btn ${window.Android?'':'pri'}" onclick="expPack('${id}','wa')">Exportar .wastickers</button><button class="btn" onclick="expPack('${id}','wa',1)">Compartilhar</button><button class="btn" onclick="expPack('${id}','zip')">ZIP padrão</button></div>`}
+const gp=async id=>(await dbAll('packs')).find(x=>x.id==id);
+async function renPack(id,n){const p=await gp(id);p.name=n.trim()||p.name;await dbPut('packs',p)}
+async function delPack(id){await dbDel('packs',id);rPacks();toast('Pacote excluído')}
+async function setCover(id,i){const p=await gp(id);p.cover=i;await dbPut('packs',p);openPack(id);toast('Capa definida')}
+async function rmFrom(id,i){const p=await gp(id);p.items=p.items.filter(x=>x!=i);if(p.cover==i)p.cover=p.items[0]||null;if(!p.items.length)p.anim=null;await dbPut('packs',p);openPack(id)}
+async function pick(id){const p=await gp(id),it=(await dbAll('items')).filter(i=>i.type=='webp'&&!p.items.includes(i.id)&&(p.anim==null||p.anim==i.anim));
+ modal(`<h3>Escolha uma figurinha</h3><p class="mu">Pacotes não misturam estáticas e animadas.</p><div class="grid">${it.map(i=>`<div class="it" onclick="addTo('${id}','${i.id}',1)">${thumb(i)}</div>`).join('')||'<p class="mu">Nada disponível.</p>'}</div>`)}
+async function addTo(pid,iid,re){const p=await gp(pid),i=(await dbAll('items')).find(x=>x.id==iid);
+ if(i.type!='webp')return toast('Só WebP entra em pacotes',1);if(p.items.includes(iid))return toast('Já está no pacote',1);if(p.items.length>=30)return toast('Máximo de 30 por pacote',1);
+ if(p.anim!=null&&p.anim!=i.anim)return toast('Não misture estáticas e animadas',1);
+ p.anim=i.anim;p.items.push(iid);if(!p.cover)p.cover=iid;await dbPut('packs',p);toast('Adicionada ✓');if(re){close();openPack(pid)}}
+async function expPack(id,kind,share){try{const p=await gp(id),all=await dbAll('items'),its=p.items.map(x=>all.find(i=>i.id==x)).filter(Boolean);
+ if(its.length<3)throw new Error('O pacote precisa de ao menos 3 figurinhas');
+ if(!window.JSZip)await new Promise((r,j)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';e.onload=r;e.onerror=()=>j(new Error('Falha ao carregar JSZip'));document.head.appendChild(e)});
+ const z=new JSZip(),cov=its.find(i=>i.id==p.cover)||its[0],bm=await createImageBitmap(cov.blob),c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(bm,0,0,96,96);
+ const tray=await new Promise(r=>c.toBlob(r,'image/png')),pub=localStorage.pub||'STICKER MAKER',nm=p.name.replace(/[^\w-]+/g,'_');
+ if(kind=='wp'){const o={id:p.id,name:p.name,publisher:pub,animated:!!p.anim,tray:await b64(tray),stickers:[]};for(const i of its)o.stickers.push(await b64(i.blob));Android.addToWhatsApp(JSON.stringify(o));return}
+ if(kind=='wa'){const t0=Math.floor(Date.now()/1000);z.file(t0+'.png',tray);its.forEach((i,n)=>z.file((t0+500*(n+1))+'.webp',i.blob));z.file('author.txt',pub);z.file('title.txt',p.name);
+  const b=await z.generateAsync({type:'blob',compression:'DEFLATE'});share?shareF(b,nm+'.wastickers','application/octet-stream'):dl(b,nm+'.wastickers');
+  toast('Abra o arquivo no app Sticker Maker (Viko) e toque em "Adicionar ao WhatsApp"');return}
+ z.file('tray.png',tray);its.forEach((i,n)=>z.file(`${n+1}.webp`,i.blob));
+ z.file('contents.json',JSON.stringify({android_play_store_link:'',ios_app_store_link:'',sticker_packs:[{identifier:p.id,name:p.name,publisher:pub,tray_image_file:'tray.png',image_data_version:'1',avoid_cache:false,publisher_email:'',publisher_website:'',privacy_policy_website:'',license_agreement_website:'',animated_sticker_pack:!!p.anim,stickers:its.map((_,n)=>({image_file:`${n+1}.webp`,emojis:['😀']}))}]},null,2));
+ dl(await z.generateAsync({type:'blob'}),nm+'.zip');toast('ZIP exportado ✓')}catch(e){toast(e.message,1)}}
+
+/* ---------- Início / Config ---------- */
+async function stats(){const it=await dbAll('items'),ps=await dbAll('packs');$('stats').innerHTML=`${it.length} figurinhas/vídeos salvos · ${ps.length} pacotes`}
+async function rSet(){$('pub').value=localStorage.pub||'';const e=navigator.storage?.estimate?await navigator.storage.estimate():null;$('sto').textContent=e?`Usando ${(e.usage/1048576).toFixed(1)} MB de ${(e.quota/1048576).toFixed(0)} MB.`:'Estimativa indisponível.'}
+$('pub').oninput=e=>localStorage.pub=e.target.value;
+async function persist(){const ok=navigator.storage?.persist&&await navigator.storage.persist();toast(ok?'Dados protegidos ✓':'O navegador não concedeu proteção',!ok)}
+async function wipe(){if(!confirm('Apagar todas as figurinhas e pacotes?'))return;await dbClr('items');await dbClr('packs');rSet();toast('Tudo apagado')}
+go('home');
+</script></body></html>

@@ -1,0 +1,7 @@
+GERAR O APK (sem instalar nada no PC, pode ser pelo celular)
+1. Crie conta em github.com e um repositório novo (privado serve).
+2. Envie TODO o conteudo desta pasta (Add file > Upload files), inclusive a pasta .github.
+   Se a pasta .github nao subir: Add file > Create new file, nome: .github/workflows/build.yml e cole o conteudo do arquivo build.yml.
+3. Aba Actions > "Build APK" > Run workflow. Aguarde ~5 min.
+4. Abra a execução concluída > Artifacts > StickerMaker-APK > baixe, extraia o ZIP e instale app-debug.apk (permita "fontes desconhecidas").
+Alternativa: abra a pasta no Android Studio e use Build > Build APK.
